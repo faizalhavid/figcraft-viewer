@@ -66,7 +66,7 @@ jobs:
       - name: Compile & bundle extension
         run: |
           bun run typecheck
-          bun build src/extension.ts --outfile out/extension.js --external:vscode --format=cjs --target=node
+          bun build src/extension.ts --outfile out/extension.js --external vscode --format=cjs --target=node
 
       - name: Package .vsix
         run: npx --yes @vscode/vsce package --allow-missing-repository
