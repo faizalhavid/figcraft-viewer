@@ -3,6 +3,7 @@ import { McpClient, type McpClientLike, type McpToolInfo } from "../mcp/McpClien
 import {
   resolveServerLaunch,
   type DiagnosticsOptions,
+  type FigcraftMcpMode,
   type ServerLaunchSpec,
 } from "./diagnostics";
 import { PrerequisiteError } from "./errors";
@@ -64,13 +65,25 @@ export class ProviderProcessManager {
     };
   }
 
-  public async connect(serverPath: string | undefined): Promise<ProviderHealth> {
+  public async connect(
+    serverPath: string | undefined,
+    connectOptions?: {
+      workspaceRoot?: string;
+      extraReadRoots?: string[];
+      mcpMode?: FigcraftMcpMode;
+    },
+  ): Promise<ProviderHealth> {
     await this.disconnectInternal(false);
 
     this.setState("starting", "Checking FigCraft prerequisites...");
     let launch: ServerLaunchSpec;
     try {
-      launch = resolveServerLaunch(serverPath, this.diagnosticsOptions);
+      launch = resolveServerLaunch(serverPath, {
+        ...this.diagnosticsOptions,
+        workspaceRoot: connectOptions?.workspaceRoot ?? this.diagnosticsOptions?.workspaceRoot,
+        extraReadRoots: connectOptions?.extraReadRoots ?? this.diagnosticsOptions?.extraReadRoots,
+        mcpMode: connectOptions?.mcpMode ?? this.diagnosticsOptions?.mcpMode,
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       const state: ConnectionState = err instanceof PrerequisiteError ? "disconnected" : "error";
@@ -95,12 +108,17 @@ export class ProviderProcessManager {
       const tools = await client.listTools();
       this.tools = tools;
 
-      const pluginConnected = await this.probePluginStatus(client, tools);
+      const isStorytold = tools.some(
+        (t) => t.name === "design_context" || t.name === "inspect_document",
+      );
+      const pluginConnected = isStorytold ? true : await this.probePluginStatus(client, tools);
       this.figmaPluginConnected = pluginConnected;
 
-      const summary = pluginConnected
-        ? `Connected to FigCraft MCP (${tools.length} tools, Figma plugin active)`
-        : `Connected to FigCraft MCP (${tools.length} tools; Figma Desktop plugin not detected)`;
+      const summary = isStorytold
+        ? `Connected to FigCraft MCP (${tools.length} tools, standalone ready)`
+        : pluginConnected
+          ? `Connected to FigCraft MCP (${tools.length} tools, Figma plugin active)`
+          : `Connected to FigCraft MCP (${tools.length} tools; Figma Desktop plugin not detected)`;
 
       this.setState("connected", summary);
       return {
@@ -117,9 +135,16 @@ export class ProviderProcessManager {
     }
   }
 
-  public async reconnect(serverPath: string | undefined): Promise<ProviderHealth> {
+  public async reconnect(
+    serverPath: string | undefined,
+    connectOptions?: {
+      workspaceRoot?: string;
+      extraReadRoots?: string[];
+      mcpMode?: FigcraftMcpMode;
+    },
+  ): Promise<ProviderHealth> {
     await this.disconnect();
-    return this.connect(serverPath);
+    return this.connect(serverPath, connectOptions);
   }
 
   public async disconnect(): Promise<void> {

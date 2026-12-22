@@ -2,9 +2,14 @@ node_modules
 src
 test
 docs
+examples
 .vscode
 .git
 .github
+.gitignore
 tsconfig.json
 bun.lock
 *.map
+*.vsix
+figcraft-*/
+

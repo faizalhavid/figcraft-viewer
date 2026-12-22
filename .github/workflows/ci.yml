@@ -69,7 +69,7 @@ jobs:
           bun build src/extension.ts --outfile out/extension.js --external vscode --format=cjs --target=node
 
       - name: Package .vsix
-        run: npx --yes @vscode/vsce package --allow-missing-repository
+        run: bun run package
 
       - name: Verify .vsix archive
         run: unzip -t *.vsix

@@ -17,7 +17,7 @@ export abstract class BaseFigcraftTreeViewProvider implements vscode.TreeDataPro
 
   public abstract getTreeItem(element: unknown): vscode.TreeItem;
 
-  public abstract getChildren(): vscode.TreeItem[];
+  public abstract getChildren(element?: unknown): vscode.ProviderResult<vscode.TreeItem[]>;
 }
 
 /**
