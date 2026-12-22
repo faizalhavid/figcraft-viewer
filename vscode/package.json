@@ -1,0 +1,101 @@
+{
+  "name": "figcraft",
+  "displayName": "Figcraft",
+  "description": "Figcraft IDE Extensions - design-to-code workflow (Sprint 1 baseline)",
+  "version": "0.1.0",
+  "publisher": "figcraft",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Programming"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "out/extension.js",
+  "contributes": {
+    "activityBar": [
+      {
+        "id": "figcraft",
+        "viewContainer": "figcraft"
+      }
+    ],
+    "views": {
+      "figcraft": [
+        {
+          "id": "connectionView",
+          "type": "tree",
+          "name": "Connection"
+        },
+        {
+          "id": "designBrowserView",
+          "type": "tree",
+          "name": "Design Browser"
+        },
+        {
+          "id": "inspectorView",
+          "type": "tree",
+          "name": "Inspector"
+        },
+        {
+          "id": "assetManagerView",
+          "type": "tree",
+          "name": "Asset Manager"
+        },
+        {
+          "id": "slicingView",
+          "type": "tree",
+          "name": "Slicing"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "id": "figcraft.checkConnection",
+        "title": "Figcraft: Check Provider Connection"
+      },
+      {
+        "id": "figcraft.refreshConnection",
+        "title": "Figcraft: Refresh Connection"
+      },
+      {
+        "id": "figcraft.refreshDesign",
+        "title": "Figcraft: Refresh Design Context"
+      },
+      {
+        "id": "figcraft.refreshSlicing",
+        "title": "Figcraft: Refresh Slicing"
+      },
+      {
+        "id": "figcraft.showWorkspace",
+        "title": "Figcraft: Show Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "Figcraft",
+      "properties": {
+        "figcraft.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a local FigCraft clone (directory containing dist/mcp-server/index.js or the repository root)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "^1.96.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3"
+  }
+}
